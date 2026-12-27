@@ -1,16 +1,25 @@
-# React + Vite
+# DH Venture Capitals — E-commerce de Logística e Insumos B2B
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Descripción del proyecto
+**DH Venture Capitals** es una plataforma de comercio electrónico orientada a la venta de insumos de embalaje, empaque y soluciones logísticas para empresas, depósitos, emprendimientos y operaciones B2B.
 
-Currently, two official plugins are available:
+### Oferta de productos
+- Cajas de cartón corrugado reforzado de distintas medidas.
+- Film stretch industrial y materiales de paletizado.
+- Cintas de embalar, etiquetas y consumibles de despacho.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Público objetivo
+- Pequeñas y medianas empresas (PyMEs), comercios online (e-commerce) y centros de distribución que necesitan abastecerse rápido, con precios claros por volumen y gestión ágil de pedidos.
 
-## React Compiler
+## Sobre mí
+Soy **Luciana Paola Rigo**, docente y estudiante de Desarrollo Web Full Stack en Digital House. Me interesa crear aplicaciones web funcionales, claras y centradas en la experiencia de usuario, combinando organización de proyectos, lógica de programación y diseño de interfaces.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Referentes del mercado
+1. **[Mercado Libre](https://www.mercadolibre.com.ar/)** — Elegido por su flujo ágil de búsqueda, filtrado por categorías y claridad en el proceso de compra y envío.
+2. **[Uline](https://www.uline.com/)** — Referente internacional en insumos industriales y de embalaje B2B; se toma inspiración de su catálogo organizado por SKU y especificaciones técnicas.
+3. **[Grainger](https://www.grainger.com/)** — Destacado por su enfoque corporativo, fichas de producto detalladas y experiencia orientada a compras recurrentes de empresas.
+4. **[Tiendanube](https://www.tiendanube.com/)** — Inspiración en estética moderna, simplicidad visual en el checkout y adaptación responsive para distintos dispositivos.
+5. **[Packaging Argentina / Embalajes similares]** *(reemplazar por el sitio local que elijas)* — Referente por la forma de presentar combos mayoristas y soluciones adaptadas al mercado argentino.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Wireframes
+Los bocetos de las principales secciones del sitio (Home, Detalle de producto, Carrito de compras, Registro y Login) se encuentran en la carpeta `/wireframes`.
