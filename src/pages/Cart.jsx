@@ -1,24 +1,73 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-export default function Cart({ items, onUpdateQty, onRemove, onNavigate }) {
+export default function Cart({
+  items,
+  onUpdateQty,
+  onRemove,
+  onNavigate,
+  onCheckout,
+  lastOrder,
+  orderError,
+}) {
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
   const subtotal = items.reduce((acc, item) => acc + item.price * item.qty, 0);
   const shipping = items.length > 0 ? 3500 : 0;
+  const total = subtotal + shipping;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!onCheckout || items.length === 0) return;
+    setSubmitting(true);
+    try {
+      const result = await onCheckout(customerEmail.trim());
+      if (result) {
+        setCustomerEmail('');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold text-slate-900 mb-6">Tu carrito de compras</h1>
 
-      {items.length === 0 ? (
-        <div className="bg-white rounded-xl border p-8 text-center space-y-3">
-          <p className="text-slate-600">Todavía no agregaste productos.</p>
+      {lastOrder && items.length === 0 && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 mb-6 space-y-2">
+          <h2 className="text-lg font-bold text-emerald-900">
+            ¡Pedido confirmado!
+          </h2>
+          <p className="text-sm text-emerald-800">
+            Número de orden:{' '}
+            <span className="font-mono font-semibold">
+              {lastOrder.orderId || lastOrder.id || 'Registrado'}
+            </span>
+          </p>
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="bg-orange-500 text-white px-4 py-2 rounded-lg font-semibold"
+            className="mt-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold"
           >
-            Ir al catálogo
+            Seguir comprando
           </button>
         </div>
+      )}
+
+      {items.length === 0 ? (
+        !lastOrder && (
+          <div className="bg-white rounded-xl border p-8 text-center space-y-3">
+            <p className="text-slate-600">Todavía no agregaste productos.</p>
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="bg-orange-500 text-white px-4 py-2 rounded-lg font-semibold"
+            >
+              Ir al catálogo
+            </button>
+          </div>
+        )
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-3">
@@ -61,7 +110,10 @@ export default function Cart({ items, onUpdateQty, onRemove, onNavigate }) {
             ))}
           </div>
 
-          <div className="bg-white rounded-xl border p-5 h-fit space-y-3">
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white rounded-xl border p-5 h-fit space-y-3"
+          >
             <h2 className="font-bold text-slate-900">Resumen</h2>
             <div className="flex justify-between text-sm">
               <span>Subtotal</span>
@@ -73,9 +125,41 @@ export default function Cart({ items, onUpdateQty, onRemove, onNavigate }) {
             </div>
             <div className="border-t pt-3 flex justify-between font-bold text-lg">
               <span>Total</span>
-              <span>${(subtotal + shipping).toLocaleString('es-AR')}</span>
+              <span>${total.toLocaleString('es-AR')}</span>
             </div>
-          </div>
+
+            <div className="pt-2 space-y-1">
+              <label
+                htmlFor="customerEmail"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Email de contacto
+              </label>
+              <input
+                id="customerEmail"
+                type="email"
+                required
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="tu@email.com"
+                className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              />
+            </div>
+
+            {orderError && (
+              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-2">
+                {orderError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white py-2.5 rounded-lg font-semibold transition"
+            >
+              {submitting ? 'Enviando pedido...' : 'Confirmar pedido'}
+            </button>
+          </form>
         </div>
       )}
     </div>
