@@ -19,7 +19,8 @@ Soy **Luciana Paola Rigo**, docente y estudiante de Desarrollo Web Full Stack en
 2. **[Uline](https://www.uline.com/)** — Referente internacional en insumos industriales y de embalaje B2B; se toma inspiración de su catálogo organizado por SKU y especificaciones técnicas.
 3. **[Grainger](https://www.grainger.com/)** — Destacado por su enfoque corporativo, fichas de producto detalladas y experiencia orientada a compras recurrentes de empresas.
 4. **[Tiendanube](https://www.tiendanube.com/)** — Inspiración en estética moderna, simplicidad visual en el checkout y adaptación responsive para distintos dispositivos.
-5. **[Expreso Carena]** *(https://expresocarena.com.ar/)* — Referente por la forma de presentar combos mayoristas y soluciones adaptadas al mercado argentino.
+5. **[Expreso Carena](https://expresocarena.com.ar/)** — Referente por la forma de presentar combos mayoristas y soluciones adaptadas al mercado argentino.
+
 
 ## Wireframes
 Los bocetos de las principales secciones del sitio (Home, Detalle de producto, Carrito de compras, Registro y Login) se encuentran en la carpeta `/wireframes`.
