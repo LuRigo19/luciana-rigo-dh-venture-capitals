@@ -24,3 +24,7 @@ Soy **Luciana Paola Rigo**, docente y estudiante de Desarrollo Web Full Stack en
 
 ## Wireframes
 Los bocetos de las principales secciones del sitio (Home, Detalle de producto, Carrito de compras, Registro y Login) se encuentran en la carpeta `/wireframes`.
+
+## Tablero de trabajo
+El seguimiento de tareas del proyecto (To Do, In Progress y Done) se gestiona en GitHub Projects:
+- [Tablero DH Venture Capitals — Sprint 2](https://github.com/users/LuRigo19/projects/1)
