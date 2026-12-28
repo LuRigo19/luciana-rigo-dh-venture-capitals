@@ -1,6 +1,35 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export default function ProductCard({ product, onViewDetail, onAddToCart }) {
+  const [added, setAdded] = useState(false);
+  const timeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  if (!product) return null;
+
+  const hasStockInfo = product.stock !== undefined && product.stock !== null;
+  const isOutOfStock = hasStockInfo && Number(product.stock) <= 0;
+
+  const handleAdd = () => {
+    if (isOutOfStock) return;
+    onAddToCart(product, 1);
+    setAdded(true);
+
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    timeoutRef.current = setTimeout(() => {
+      setAdded(false);
+    }, 1500);
+  };
+
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between">
       <div>
@@ -14,7 +43,7 @@ export default function ProductCard({ product, onViewDetail, onAddToCart }) {
         </span>
         <h3 className="font-bold text-slate-800 mt-1.5">{product.name}</h3>
         <p className="text-slate-900 font-bold text-lg mt-1">
-          ${product.price.toLocaleString('es-AR')}
+          ${Number(product.price || 0).toLocaleString('es-AR')}
         </p>
       </div>
 
@@ -28,10 +57,11 @@ export default function ProductCard({ product, onViewDetail, onAddToCart }) {
         </button>
         <button
           type="button"
-          onClick={() => onAddToCart(product, 1)}
-          className="flex-1 bg-orange-500 text-white py-2 rounded-lg text-sm font-semibold hover:bg-orange-600"
+          disabled={isOutOfStock}
+          onClick={handleAdd}
+          className="flex-1 bg-orange-500 text-white py-2 rounded-lg text-sm font-semibold hover:bg-orange-600 disabled:bg-slate-300 transition-colors"
         >
-          Agregar
+          {isOutOfStock ? 'Sin stock' : added ? '¡Agregado!' : 'Agregar'}
         </button>
       </div>
     </div>

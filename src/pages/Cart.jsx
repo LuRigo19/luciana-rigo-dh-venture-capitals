@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 export default function Cart({
-  items,
+  items = [],
   onUpdateQty,
   onRemove,
   onNavigate,
@@ -12,16 +12,21 @@ export default function Cart({
   const [customerEmail, setCustomerEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const subtotal = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const subtotal = items.reduce(
+    (acc, item) => acc + Number(item.price || 0) * Number(item.qty || 0),
+    0
+  );
   const shipping = items.length > 0 ? 3500 : 0;
   const total = subtotal + shipping;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!onCheckout || items.length === 0) return;
+    const cleanEmail = customerEmail.trim();
+    if (!onCheckout || items.length === 0 || !cleanEmail) return;
+
     setSubmitting(true);
     try {
-      const result = await onCheckout(customerEmail.trim());
+      const result = await onCheckout(cleanEmail);
       if (result) {
         setCustomerEmail('');
       }
@@ -71,43 +76,50 @@ export default function Cart({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-3">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white rounded-xl border p-4 flex items-center justify-between gap-4"
-              >
-                <div>
-                  <h3 className="font-semibold text-slate-900">{item.name}</h3>
-                  <p className="text-sm text-slate-500">
-                    ${item.price.toLocaleString('es-AR')} c/u
-                  </p>
+            {items.map((item) => {
+              const hasStockInfo = item.stock !== undefined && item.stock !== null;
+              const atMaxStock = hasStockInfo && item.qty >= Number(item.stock);
+
+              return (
+                <div
+                  key={item.id}
+                  className="bg-white rounded-xl border p-4 flex items-center justify-between gap-4"
+                >
+                  <div>
+                    <h3 className="font-semibold text-slate-900">{item.name}</h3>
+                    <p className="text-sm text-slate-500">
+                      ${Number(item.price || 0).toLocaleString('es-AR')} c/u
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={item.qty <= 1}
+                      onClick={() => onUpdateQty(item.id, item.qty - 1)}
+                      className="px-2.5 py-1 border rounded disabled:opacity-40"
+                    >
+                      -
+                    </button>
+                    <span className="px-2 font-medium">{item.qty}</span>
+                    <button
+                      type="button"
+                      disabled={atMaxStock}
+                      onClick={() => onUpdateQty(item.id, item.qty + 1)}
+                      className="px-2.5 py-1 border rounded disabled:opacity-40"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemove(item.id)}
+                      className="ml-2 text-sm text-red-600 hover:underline"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onUpdateQty(item.id, item.qty - 1)}
-                    className="px-2.5 py-1 border rounded"
-                  >
-                    -
-                  </button>
-                  <span className="px-2 font-medium">{item.qty}</span>
-                  <button
-                    type="button"
-                    onClick={() => onUpdateQty(item.id, item.qty + 1)}
-                    className="px-2.5 py-1 border rounded"
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onRemove(item.id)}
-                    className="ml-2 text-sm text-red-600 hover:underline"
-                  >
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <form

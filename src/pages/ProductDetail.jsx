@@ -1,7 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export default function ProductDetail({ product, onBack, onAddToCart }) {
   const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    setQty(1);
+    setAdded(false);
+  }, [product?.sku, product?.id]);
+
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 2000);
+    return () => clearTimeout(timer);
+  }, [added]);
 
   if (!product) {
     return (
@@ -17,6 +29,23 @@ export default function ProductDetail({ product, onBack, onAddToCart }) {
       </div>
     );
   }
+
+  const maxStock = Math.max(0, Number(product.stock) || 0);
+  const isOutOfStock = maxStock <= 0;
+
+  const handleQtyChange = (e) => {
+    const parsed = Number(e.target.value);
+    const clamped = Number.isNaN(parsed)
+      ? 1
+      : Math.max(1, Math.min(maxStock || 1, parsed));
+    setQty(clamped);
+  };
+
+  const handleAdd = () => {
+    if (isOutOfStock) return;
+    onAddToCart(product, Math.max(1, Math.min(maxStock, qty)));
+    setAdded(true);
+  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
@@ -34,29 +63,40 @@ export default function ProductDetail({ product, onBack, onAddToCart }) {
           alt={product.name}
           className="w-full h-72 object-cover rounded-xl bg-slate-100"
         />
+
         <div className="space-y-4">
-          <p className="text-xs text-slate-500">SKU: {product.sku} · Stock: {product.stock}</p>
+          <p className="text-xs text-slate-500">
+            SKU: {product.sku} · Stock: {maxStock}
+          </p>
           <h1 className="text-2xl font-bold text-slate-900">{product.name}</h1>
           <p className="text-3xl font-bold text-orange-500">
-            ${product.price.toLocaleString('es-AR')}
+            ${Number(product.price || 0).toLocaleString('es-AR')}
           </p>
-          <p className="text-slate-600 text-sm leading-relaxed">{product.description}</p>
+          <p className="text-slate-600 text-sm leading-relaxed">
+            {product.description}
+          </p>
 
           <div className="flex items-center gap-3 pt-2">
             <input
               type="number"
               min={1}
-              max={product.stock}
-              value={qty}
-              onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
-              className="w-20 border border-slate-300 rounded-lg px-3 py-2 text-center"
+              max={maxStock}
+              value={isOutOfStock ? 0 : qty}
+              disabled={isOutOfStock}
+              onChange={handleQtyChange}
+              className="w-20 border border-slate-300 rounded-lg px-3 py-2 text-center disabled:bg-slate-100 disabled:text-slate-400"
             />
             <button
               type="button"
-              onClick={() => onAddToCart(product, qty)}
-              className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 rounded-lg"
+              disabled={isOutOfStock}
+              onClick={handleAdd}
+              className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:bg-slate-300 text-white font-semibold py-2.5 rounded-lg transition-colors"
             >
-              Agregar al carrito
+              {isOutOfStock
+                ? 'Sin stock'
+                : added
+                ? '¡Agregado al carrito!'
+                : 'Agregar al carrito'}
             </button>
           </div>
         </div>
