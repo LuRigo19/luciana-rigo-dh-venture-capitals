@@ -159,6 +159,11 @@ export default function App() {
     return data;
   };
 
+  const handleLogout = () => {
+    setUser(null);
+    handleNavigate('home');
+  };
+
   const totalItems = cart.reduce((acc, i) => acc + i.qty, 0);
 
   return (
@@ -169,6 +174,7 @@ export default function App() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         user={user}
+        onLogout={handleLogout}
       />
       <main className="flex-1">
         {page === 'home' && (

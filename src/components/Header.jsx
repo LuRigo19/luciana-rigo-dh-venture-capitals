@@ -1,7 +1,14 @@
 import React from 'react';
-import { ShoppingCart, Package } from 'lucide-react';
+import { ShoppingCart, Package, LogOut, User } from 'lucide-react';
 
-export default function Header({ cartCount, onNavigate, searchQuery, onSearchChange }) {
+export default function Header({
+  cartCount,
+  onNavigate,
+  searchQuery,
+  onSearchChange,
+  user,
+  onLogout,
+}) {
   return (
     <header className="bg-slate-900 text-white sticky top-0 z-20">
       <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -35,13 +42,33 @@ export default function Header({ cartCount, onNavigate, searchQuery, onSearchCha
           >
             Inicio
           </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('login')}
-            className="px-3 py-1.5 rounded-lg hover:bg-slate-800"
-          >
-            Ingresar
-          </button>
+
+          {user ? (
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs">
+                <User className="w-3.5 h-3.5 text-orange-400" />
+                {user.name || user.email}
+              </span>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-slate-800 text-slate-200"
+                title="Cerrar sesión"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">Salir</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onNavigate('login')}
+              className="px-3 py-1.5 rounded-lg hover:bg-slate-800"
+            >
+              Ingresar
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => onNavigate('cart')}
