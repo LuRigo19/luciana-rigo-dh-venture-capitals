@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "sku": "DH-VC-001",
+    "name": "Kit Contenedor Logístico Reforzado",
+    "description": "Contenedor apilable de alta resistencia para almacenamiento y traslado B2B.",
+    "image": "/images/products/contenedor.jpg",
+    "category": "Logística",
+    "colors": ["Negro", "Naranja"],
+    "price": 45000,
+    "stock": 12
+  },
+  {
+    "id": 2,
+    "sku": "DH-VC-002",
+    "name": "Lector de Códigos Industrial Wireless",
+    "description": "Escáner inalámbrico de largo alcance para depósitos y control de inventario.",
+    "image": "/images/products/lector.jpg",
+    "category": "Hardware",
+    "colors": ["Gris"],
+    "price": 82000,
+    "stock": 7
+  },
+  {
+    "id": 3,
+    "sku": "DH-VC-003",
+    "name": "Pack Etiquetas Térmicas Alta Adherencia",
+    "description": "Rollo de etiquetas térmicas resistentes a humedad y fricción para envíos.",
+    "image": "/images/products/etiquetas.jpg",
+    "category": "Insumos",
+    "colors": ["Blanco"],
+    "price": 19500,
+    "stock": 25
+  }
+]
