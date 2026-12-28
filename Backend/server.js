@@ -1,9 +1,16 @@
 const express = require("express");
 const cors = require("cors");
+const crypto = require("crypto");
 const { PRODUCTS } = require("./data/products");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+
+const users = []; // Almacenamiento en memoria para el sprint
+
+function hashPassword(password) {
+  return crypto.createHash("sha256").update(password).digest("hex");
+}
 
 app.use(
   cors({
@@ -34,6 +41,50 @@ app.get("/api/products/:id", (req, res) => {
   const product = PRODUCTS.find((p) => p.id === Number(req.params.id));
   if (!product) return res.status(404).json({ error: "Producto no encontrado" });
   res.json(product);
+});
+
+app.post("/api/auth/register", (req, res) => {
+  const name = String(req.body?.name || "").trim();
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const password = String(req.body?.password || "");
+
+  if (name.length < 2 || !email.includes("@") || password.length < 6) {
+    return res.status(400).json({ error: "Datos de registro inválidos." });
+  }
+
+  const exists = users.some((u) => u.email === email);
+  if (exists) {
+    return res.status(409).json({ error: "Ya existe una cuenta con ese correo." });
+  }
+
+  const newUser = {
+    id: users.length + 1,
+    name,
+    email,
+    passwordHash: hashPassword(password),
+  };
+  users.push(newUser);
+
+  return res.status(201).json({
+    user: { id: newUser.id, name: newUser.name, email: newUser.email },
+  });
+});
+
+app.post("/api/auth/login", (req, res) => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const password = String(req.body?.password || "");
+
+  const found = users.find(
+    (u) => u.email === email && u.passwordHash === hashPassword(password)
+  );
+
+  if (!found) {
+    return res.status(401).json({ error: "Correo o contraseña incorrectos." });
+  }
+
+  return res.json({
+    user: { id: found.id, name: found.name, email: found.email },
+  });
 });
 
 app.post("/api/orders", (req, res) => {
