@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingCart, Package, LogOut, User } from 'lucide-react';
+import { ShoppingCart, Package, LogOut, User, ClipboardList } from 'lucide-react';
 
 export default function Header({
   cartCount,
@@ -8,6 +8,7 @@ export default function Header({
   onSearchChange,
   user,
   onLogout,
+  currentPage = 'home',
 }) {
   return (
     <header className="bg-slate-900 text-white sticky top-0 z-20">
@@ -38,9 +39,24 @@ export default function Header({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="px-3 py-1.5 rounded-lg hover:bg-slate-800"
+            className={`px-3 py-1.5 rounded-lg ${
+              currentPage === 'home' ? 'bg-slate-800 text-orange-400 font-medium' : 'hover:bg-slate-800'
+            }`}
           >
             Inicio
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('orders')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${
+              currentPage === 'orders'
+                ? 'bg-slate-800 text-orange-400 font-medium'
+                : 'hover:bg-slate-800'
+            }`}
+          >
+            <ClipboardList className="w-4 h-4" />
+            <span>Pedidos</span>
           </button>
 
           {user ? (
@@ -63,7 +79,11 @@ export default function Header({
             <button
               type="button"
               onClick={() => onNavigate('login')}
-              className="px-3 py-1.5 rounded-lg hover:bg-slate-800"
+              className={`px-3 py-1.5 rounded-lg ${
+                currentPage === 'login'
+                  ? 'bg-slate-800 text-orange-400 font-medium'
+                  : 'hover:bg-slate-800'
+              }`}
             >
               Ingresar
             </button>

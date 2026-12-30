@@ -6,9 +6,11 @@ import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import OrdersHistory from './components/OrdersHistory';
 import { PRODUCTS } from './data/products';
 import { requestJson } from './services/api';
 import { loginUser, registerUser } from './services/authApi';
+import { fetchOrders } from './services/ordersApi';
 
 export default function App() {
   const [page, setPage] = useState('home');
@@ -22,6 +24,10 @@ export default function App() {
   const [apiError, setApiError] = useState('');
   const [lastOrder, setLastOrder] = useState(null);
   const [orderError, setOrderError] = useState('');
+
+  const [orders, setOrders] = useState([]);
+  const [loadingOrders, setLoadingOrders] = useState(false);
+  const [ordersError, setOrdersError] = useState('');
 
   const loadProducts = async (signal) => {
     setLoadingProducts(true);
@@ -42,11 +48,36 @@ export default function App() {
     }
   };
 
+  const loadOrders = async (signal) => {
+    setLoadingOrders(true);
+    setOrdersError('');
+    try {
+      const data = await fetchOrders({
+        email: user?.role === 'admin' ? '' : user?.email || '',
+        signal,
+      });
+      setOrders(Array.isArray(data) ? data : []);
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      setOrders([]);
+      setOrdersError(err?.message || 'No se pudo cargar el historial de pedidos.');
+    } finally {
+      setLoadingOrders(false);
+    }
+  };
+
   useEffect(() => {
     const controller = new AbortController();
     loadProducts(controller.signal);
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (page !== 'orders') return;
+    const controller = new AbortController();
+    loadOrders(controller.signal);
+    return () => controller.abort();
+  }, [page, user]);
 
   const handleNavigate = (nextPage) => {
     setOrderError('');
@@ -109,7 +140,7 @@ export default function App() {
       const orderPayload = data || { orderId: `ORD-${Date.now()}` };
       setLastOrder(orderPayload);
       setCart([]);
-      await loadProducts();
+      await Promise.all([loadProducts(), loadOrders()]);
       return orderPayload;
     } catch (err) {
       const message = err?.message || 'Error al enviar el pedido';
@@ -132,6 +163,8 @@ export default function App() {
 
   const handleLogout = () => {
     setUser(null);
+    setOrders([]);
+    setOrdersError('');
     handleNavigate('home');
   };
 
@@ -146,6 +179,7 @@ export default function App() {
         onSearchChange={setSearchQuery}
         user={user}
         onLogout={handleLogout}
+        currentPage={page}
       />
       <main className="flex-1">
         {page === 'home' && (
@@ -186,6 +220,31 @@ export default function App() {
             lastOrder={lastOrder}
             orderError={orderError}
           />
+        )}
+        {page === 'orders' && (
+          <section className="max-w-5xl mx-auto px-4 py-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-bold text-slate-900">Historial de pedidos</h1>
+                <p className="text-sm text-slate-500">
+                  {user
+                    ? user.role === 'admin'
+                      ? 'Vista administrador: todas las órdenes'
+                      : `Sesión: ${user.email}`
+                    : 'Mostrando pedidos registrados'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => loadOrders()}
+                disabled={loadingOrders}
+                className="px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                {loadingOrders ? 'Actualizando...' : 'Actualizar'}
+              </button>
+            </div>
+            <OrdersHistory orders={orders} loading={loadingOrders} error={ordersError} />
+          </section>
         )}
         {page === 'login' && (
           <Login onNavigate={handleNavigate} onLogin={handleLogin} />

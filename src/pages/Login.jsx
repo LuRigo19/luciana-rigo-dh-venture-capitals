@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+import { resetPassword } from '../services/authApi';
 
 export default function Login({ onNavigate, onLogin }) {
   const [email, setEmail] = useState('');
@@ -51,16 +50,7 @@ export default function Login({ onNavigate, onLogin }) {
 
     setResetLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/auth/reset-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleanEmail, newPassword }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(data?.error || 'No se pudo restablecer la contraseña.');
-      }
-
+      const data = await resetPassword({ email: cleanEmail, newPassword });
       setResetMsg(data?.message || 'Contraseña actualizada con éxito. Ya podés iniciar sesión.');
       setPassword('');
       setNewPassword('');
@@ -94,7 +84,10 @@ export default function Login({ onNavigate, onLogin }) {
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError('');
+                }}
                 maxLength={120}
                 placeholder="nombre@correo.com"
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-orange-500"
@@ -109,7 +102,10 @@ export default function Login({ onNavigate, onLogin }) {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
                   maxLength={128}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 pr-16 text-sm outline-none focus:border-orange-500"
                 />
@@ -124,7 +120,10 @@ export default function Login({ onNavigate, onLogin }) {
             </div>
 
             {error && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              <p
+                role="alert"
+                className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+              >
                 {error}
               </p>
             )}
@@ -154,7 +153,10 @@ export default function Login({ onNavigate, onLogin }) {
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (resetError) setResetError('');
+                }}
                 maxLength={120}
                 placeholder="nombre@correo.com"
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-orange-500"
@@ -169,7 +171,10 @@ export default function Login({ onNavigate, onLogin }) {
                 <input
                   type={showNewPassword ? 'text' : 'password'}
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    if (resetError) setResetError('');
+                  }}
                   maxLength={128}
                   placeholder="Mínimo 6 caracteres"
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 pr-16 text-sm outline-none focus:border-orange-500"
@@ -185,7 +190,10 @@ export default function Login({ onNavigate, onLogin }) {
             </div>
 
             {resetError && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              <p
+                role="alert"
+                className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+              >
                 {resetError}
               </p>
             )}
