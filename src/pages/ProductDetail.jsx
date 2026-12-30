@@ -4,10 +4,20 @@ export default function ProductDetail({ product, onBack, onAddToCart }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
+  const maxStock = Math.max(0, Number(product?.stock) || 0);
+  const isOutOfStock = maxStock <= 0;
+  const imageSrc = product?.image_url || product?.image || '';
+
   useEffect(() => {
     setQty(1);
     setAdded(false);
   }, [product?.sku, product?.id]);
+
+  useEffect(() => {
+    if (!isOutOfStock && qty > maxStock) {
+      setQty(maxStock);
+    }
+  }, [maxStock, isOutOfStock, qty]);
 
   useEffect(() => {
     if (!added) return;
@@ -29,9 +39,6 @@ export default function ProductDetail({ product, onBack, onAddToCart }) {
       </div>
     );
   }
-
-  const maxStock = Math.max(0, Number(product.stock) || 0);
-  const isOutOfStock = maxStock <= 0;
 
   const handleQtyChange = (e) => {
     const parsed = Number(e.target.value);
@@ -59,7 +66,7 @@ export default function ProductDetail({ product, onBack, onAddToCart }) {
 
       <div className="bg-white rounded-2xl border border-slate-200 p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
         <img
-          src={product.image}
+          src={imageSrc}
           alt={product.name}
           className="w-full h-72 object-cover rounded-xl bg-slate-100"
         />

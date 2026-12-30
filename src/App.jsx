@@ -7,16 +7,8 @@ import Cart from './pages/Cart';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import { PRODUCTS } from './data/products';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-
-async function parseJsonSafe(res) {
-  try {
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
+import { requestJson } from './services/api';
+import { loginUser, registerUser } from './services/authApi';
 
 export default function App() {
   const [page, setPage] = useState('home');
@@ -31,29 +23,28 @@ export default function App() {
   const [lastOrder, setLastOrder] = useState(null);
   const [orderError, setOrderError] = useState('');
 
+  const loadProducts = async (signal) => {
+    setLoadingProducts(true);
+    setApiError('');
+    try {
+      const data = await requestJson('/api/products', { signal });
+      const nextProducts = Array.isArray(data) ? data : PRODUCTS;
+      setProducts(nextProducts);
+      setSelectedProduct((prev) =>
+        prev ? nextProducts.find((p) => p.id === prev.id) || prev : null
+      );
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      setProducts(PRODUCTS);
+      setApiError('Mostrando catálogo local (no se pudo conectar al backend).');
+    } finally {
+      setLoadingProducts(false);
+    }
+  };
+
   useEffect(() => {
     const controller = new AbortController();
-
-    async function loadProducts() {
-      setLoadingProducts(true);
-      setApiError('');
-      try {
-        const res = await fetch(`${API_URL}/api/products`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        setProducts(Array.isArray(data) ? data : PRODUCTS);
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-        setProducts(PRODUCTS);
-        setApiError('Mostrando catálogo local (no se pudo conectar al backend).');
-      } finally {
-        setLoadingProducts(false);
-      }
-    }
-
-    loadProducts();
+    loadProducts(controller.signal);
     return () => controller.abort();
   }, []);
 
@@ -68,19 +59,22 @@ export default function App() {
     const maxStock = hasStock ? Math.max(0, Number(product.stock) || 0) : Infinity;
     if (maxStock <= 0) return;
 
+    const safeQty = Math.max(1, Math.floor(Number(qty) || 1));
+
     setCart((prev) => {
       const existing = prev.find((i) => i.id === product.id);
       if (existing) {
-        const nextQty = Math.min(maxStock, existing.qty + qty);
+        const nextQty = Math.min(maxStock, existing.qty + safeQty);
         return prev.map((i) => (i.id === product.id ? { ...i, qty: nextQty } : i));
       }
-      return [...prev, { ...product, qty: Math.min(maxStock, qty) }];
+      return [...prev, { ...product, qty: Math.min(maxStock, safeQty) }];
     });
   };
 
   const handleUpdateQty = (id, nextQty) => {
     setOrderError('');
-    if (nextQty <= 0) {
+    const safeNextQty = Math.floor(Number(nextQty) || 0);
+    if (safeNextQty <= 0) {
       handleRemove(id);
       return;
     }
@@ -89,7 +83,7 @@ export default function App() {
         if (i.id !== id) return i;
         const hasStock = i.stock !== undefined && i.stock !== null;
         const maxStock = hasStock ? Math.max(0, Number(i.stock) || 0) : Infinity;
-        return { ...i, qty: Math.min(maxStock, nextQty) };
+        return { ...i, qty: Math.min(maxStock, safeNextQty) };
       })
     );
   };
@@ -102,27 +96,20 @@ export default function App() {
   const handleCheckout = async (customerEmail = '') => {
     setOrderError('');
     try {
-      const res = await fetch(`${API_URL}/api/orders`, {
+      const data = await requestJson('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           items: cart.map((i) => ({
-            id: i.id,
-            sku: i.sku,
-            name: i.name,
-            price: i.price,
-            qty: i.qty,
+            productId: Number(i.productId ?? i.id),
+            quantity: Number(i.quantity ?? i.qty),
           })),
-          customerEmail,
-        }),
+          customerEmail: customerEmail.trim().toLowerCase(),
+        },
       });
-      const data = await parseJsonSafe(res);
-      if (!res.ok) {
-        throw new Error(data?.error || `No se pudo registrar el pedido (HTTP ${res.status})`);
-      }
       const orderPayload = data || { orderId: `ORD-${Date.now()}` };
       setLastOrder(orderPayload);
       setCart([]);
+      await loadProducts();
       return orderPayload;
     } catch (err) {
       const message = err?.message || 'Error al enviar el pedido';
@@ -132,29 +119,13 @@ export default function App() {
   };
 
   const handleLogin = async (credentials) => {
-    const res = await fetch(`${API_URL}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credentials),
-    });
-    const data = await parseJsonSafe(res);
-    if (!res.ok) {
-      throw new Error(data?.error || 'Credenciales inválidas.');
-    }
+    const data = await loginUser(credentials);
     setUser(data?.user || { email: credentials.email });
     return data;
   };
 
   const handleRegister = async (payload) => {
-    const res = await fetch(`${API_URL}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await parseJsonSafe(res);
-    if (!res.ok) {
-      throw new Error(data?.error || 'No se pudo completar el registro.');
-    }
+    const data = await registerUser(payload);
     setUser(data?.user || { name: payload.name, email: payload.email });
     return data;
   };
